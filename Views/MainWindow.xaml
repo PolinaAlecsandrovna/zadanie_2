@@ -1,0 +1,268 @@
+<Window x:Class="ProdLogMinimal.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ProdLogMinimal"
+        Title="ProdLog — производство и логистика"
+        Width="1400" Height="860"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI"
+        FontSize="13"
+        Background="#FAFAFA">
+    <Window.Resources>
+        <local:DateConverter x:Key="DateConverter" />
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Background="#F2F4F7" BorderBrush="#DDE1E7" BorderThickness="0,0,0,1" Padding="16,10">
+            <StackPanel>
+                <TextBlock Text="ProdLog" FontSize="20" FontWeight="Bold" />
+                <TextBlock Text="Управление производством, закупками, складом и качеством"
+                           Foreground="#667085" Margin="0,2,0,0" />
+            </StackPanel>
+        </Border>
+
+        <DockPanel Grid.Row="1" Margin="12,10,12,0">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                <Button x:Name="AddButton" Content="Добавить" Padding="12,5" Margin="0,0,6,0" Click="AddButton_Click" />
+                <Button x:Name="DeleteButton" Content="Удалить" Padding="12,5" Margin="0,0,6,0" Click="DeleteButton_Click" />
+                <Button x:Name="SaveButton" Content="Сохранить" Padding="12,5" Margin="0,0,6,0" Click="SaveButton_Click" />
+                <Button x:Name="ReloadButton" Content="Обновить" Padding="12,5" Click="ReloadButton_Click" />
+            </StackPanel>
+            <TextBlock x:Name="StatusText" VerticalAlignment="Center" HorizontalAlignment="Right"
+                       Foreground="#667085" />
+        </DockPanel>
+
+        <TabControl x:Name="MainTabs" Grid.Row="2" Margin="12,10,12,8" SelectionChanged="MainTabs_SelectionChanged">
+
+            <TabItem Header="Справочники">
+                <TabControl x:Name="CatalogTabs" Margin="4" SelectionChanged="CatalogTabs_SelectionChanged">
+                    <TabItem Header="Продукция">
+                        <DataGrid CanUserAddRows="False" AutoGenerateColumns="False" x:Name="ProductsGrid" Tag="{x:Type local:Product}" GotFocus="Grid_GotFocus">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Артикул" Binding="{Binding Article}" Width="110" />
+                                <DataGridTextColumn Header="Наименование" Binding="{Binding Name}" Width="220" />
+                                <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="320" />
+                                <DataGridComboBoxColumn Header="Категория" SelectedValueBinding="{Binding CategoryId}" Width="160" />
+                                <DataGridComboBoxColumn Header="Ед. изм." SelectedValueBinding="{Binding UnitId}" Width="80" />
+                                <DataGridComboBoxColumn Header="Статус" SelectedValueBinding="{Binding StatusId}" Width="150" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </TabItem>
+                    <TabItem Header="Материалы">
+                        <DataGrid CanUserAddRows="False" AutoGenerateColumns="False" x:Name="MaterialsGrid" Tag="{x:Type local:Material}" GotFocus="Grid_GotFocus">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Код" Binding="{Binding Code}" Width="100" />
+                                <DataGridTextColumn Header="Наименование" Binding="{Binding Name}" Width="220" />
+                                <DataGridComboBoxColumn Header="Тип" SelectedValueBinding="{Binding TypeId}" Width="130" />
+                                <DataGridComboBoxColumn Header="Ед. изм." SelectedValueBinding="{Binding UnitId}" Width="80" />
+                                <DataGridTextColumn Header="Мин. остаток" Binding="{Binding MinStock}" Width="100" />
+                                <DataGridTextColumn Header="Цена" Binding="{Binding Price}" Width="100" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </TabItem>
+                    <TabItem Header="Поставщики">
+                        <DataGrid CanUserAddRows="False" AutoGenerateColumns="False" x:Name="SuppliersGrid" Tag="{x:Type local:Supplier}" GotFocus="Grid_GotFocus">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ИНН" Binding="{Binding Inn}" Width="120" />
+                                <DataGridTextColumn Header="Наименование" Binding="{Binding Name}" Width="220" />
+                                <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="140" />
+                                <DataGridTextColumn Header="Рейтинг" Binding="{Binding Rating}" Width="80" />
+                                <DataGridComboBoxColumn Header="Условия оплаты" SelectedValueBinding="{Binding PaymentTermId}" Width="160" />
+                                <DataGridComboBoxColumn Header="Адрес" SelectedValueBinding="{Binding AddressId}" Width="240" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </TabItem>
+                    <TabItem Header="Сотрудники">
+                        <DataGrid CanUserAddRows="False" AutoGenerateColumns="False" x:Name="EmployeesGrid" Tag="{x:Type local:Employee}" GotFocus="Grid_GotFocus">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Таб. номер" Binding="{Binding PersonnelNumber}" Width="85" />
+                                <DataGridTextColumn Header="Фамилия" Binding="{Binding LastName}" Width="120" />
+                                <DataGridTextColumn Header="Имя" Binding="{Binding FirstName}" Width="110" />
+                                <DataGridTextColumn Header="Отчество" Binding="{Binding MiddleName}" Width="120" />
+                                <DataGridComboBoxColumn Header="Должность" SelectedValueBinding="{Binding PositionId}" Width="130" />
+                                <DataGridComboBoxColumn Header="Отдел" SelectedValueBinding="{Binding DepartmentId}" Width="130" />
+                                <DataGridComboBoxColumn Header="Оплата" SelectedValueBinding="{Binding RateTypeId}" Width="100" />
+                                <DataGridTextColumn Header="Ставка" Binding="{Binding Rate}" Width="80" />
+                                <DataGridComboBoxColumn Header="Статус" SelectedValueBinding="{Binding StatusId}" Width="110" />
+                                <DataGridTextColumn Header="Квалификации" Binding="{Binding QualificationNames}" Width="220" IsReadOnly="True" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </TabItem>
+                    <TabItem Header="Оборудование">
+                        <DataGrid CanUserAddRows="False" AutoGenerateColumns="False" x:Name="EquipmentGrid" Tag="{x:Type local:Equipment}" GotFocus="Grid_GotFocus">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Инв. номер" Binding="{Binding InventoryNumber}" Width="110" />
+                                <DataGridTextColumn Header="Модель" Binding="{Binding Model}" Width="220" />
+                                <DataGridComboBoxColumn Header="Тип" SelectedValueBinding="{Binding TypeId}" Width="140" />
+                                <DataGridComboBoxColumn Header="Статус" SelectedValueBinding="{Binding StatusId}" Width="130" />
+                                <DataGridTextColumn Header="Следующее ТО" Binding="{Binding NextMaintenanceDate, Converter={StaticResource DateConverter}}" Width="120" />
+                                <DataGridTextColumn Header="Периодичность ТО, дн." Binding="{Binding MaintenanceIntervalDays}" Width="140" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </TabItem>
+                    <TabItem Header="Склады">
+                        <DataGrid CanUserAddRows="False" AutoGenerateColumns="False" x:Name="WarehousesGrid" Tag="{x:Type local:Warehouse}" GotFocus="Grid_GotFocus">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Код" Binding="{Binding Code}" Width="100" />
+                                <DataGridTextColumn Header="Наименование" Binding="{Binding Name}" Width="220" />
+                                <DataGridComboBoxColumn Header="Тип" SelectedValueBinding="{Binding TypeId}" Width="160" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </TabItem>
+                    <TabItem Header="Клиенты">
+                        <DataGrid CanUserAddRows="False" AutoGenerateColumns="False" x:Name="ClientsGrid" Tag="{x:Type local:Client}" GotFocus="Grid_GotFocus">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Клиент" Binding="{Binding Name}" Width="240" />
+                                <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="160" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </TabItem>
+                </TabControl>
+            </TabItem>
+
+            <TabItem Header="Закупки">
+                <Grid Margin="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="2*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <Button Content="Принять по заказу" Padding="10,4" Click="ReceivePurchaseButton_Click" />
+                    </StackPanel>
+                    <DataGrid CanUserAddRows="False" AutoGenerateColumns="False" x:Name="PurchaseOrdersGrid" Grid.Row="1" Tag="{x:Type local:PurchaseOrder}"
+                              GotFocus="Grid_GotFocus" SelectionChanged="PurchaseOrdersGrid_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Номер" Binding="{Binding Number}" Width="130" />
+                            <DataGridComboBoxColumn Header="Поставщик" SelectedValueBinding="{Binding SupplierId}" Width="200" />
+                            <DataGridTextColumn Header="Дата" Binding="{Binding OrderDate, Converter={StaticResource DateConverter}}" Width="100" />
+                            <DataGridTextColumn Header="Ожидается" Binding="{Binding ExpectedDate, Converter={StaticResource DateConverter}}" Width="100" />
+                            <DataGridComboBoxColumn Header="Статус" SelectedValueBinding="{Binding StatusId}" Width="150" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Grid.Row="2" Text="Строки заказа" FontWeight="SemiBold" Margin="0,8,0,4" />
+                    <DataGrid CanUserAddRows="False" AutoGenerateColumns="False" x:Name="PurchaseLinesGrid" Grid.Row="3" Tag="{x:Type local:PurchaseOrderLine}"
+                              GotFocus="Grid_GotFocus" PreviewMouseLeftButtonDown="DetailGrid_PreviewMouseLeftButtonDown"
+                              CellEditEnding="PurchaseLinesGrid_CellEditEnding">
+                        <DataGrid.Columns>
+                            <DataGridComboBoxColumn Header="Материал" SelectedValueBinding="{Binding MaterialId}" Width="200" />
+                            <DataGridTextColumn Header="Количество" Binding="{Binding Quantity}" Width="100" />
+                            <DataGridTextColumn Header="Цена" Binding="{Binding Price}" Width="100" />
+                            <DataGridTextColumn Header="Принято" Binding="{Binding Received}" Width="90" />
+                            <DataGridTextColumn Header="Брак" Binding="{Binding Defect}" Width="80" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Производство">
+                <Grid Margin="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="1.3*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="1.2*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="1*" />
+                    </Grid.RowDefinitions>
+                    <DataGrid CanUserAddRows="False" AutoGenerateColumns="False" x:Name="ProductionOrdersGrid" Grid.Row="1" Tag="{x:Type local:ProductionOrder}"
+                              GotFocus="Grid_GotFocus" SelectionChanged="ProductionOrdersGrid_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Номер" Binding="{Binding Number}" Width="130" />
+                            <DataGridComboBoxColumn Header="Клиент" SelectedValueBinding="{Binding ClientId}" Width="170" />
+                            <DataGridComboBoxColumn Header="Продукция" SelectedValueBinding="{Binding ProductId}" Width="180" />
+                            <DataGridTextColumn Header="Количество" Binding="{Binding Quantity}" Width="90" />
+                            <DataGridComboBoxColumn Header="Приоритет" SelectedValueBinding="{Binding PriorityId}" Width="110" />
+                            <DataGridTextColumn Header="Дедлайн" Binding="{Binding Deadline, Converter={StaticResource DateConverter}}" Width="100" />
+                            <DataGridComboBoxColumn Header="Статус" SelectedValueBinding="{Binding StatusId}" Width="170" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <TextBlock Grid.Row="2" Text="Этапы заказа" FontWeight="SemiBold" Margin="0,8,0,4" />
+                    <DataGrid CanUserAddRows="False" AutoGenerateColumns="False" x:Name="StagesGrid" Grid.Row="3" Tag="{x:Type local:ProductionStage}"
+                              GotFocus="Grid_GotFocus" PreviewMouseLeftButtonDown="DetailGrid_PreviewMouseLeftButtonDown">
+                        <DataGrid.Columns>
+                            <DataGridComboBoxColumn Header="Операция" SelectedValueBinding="{Binding OperationId}" Width="160" />
+                            <DataGridTextColumn Header="№" Binding="{Binding Sequence}" Width="40" />
+                            <DataGridComboBoxColumn Header="Статус" SelectedValueBinding="{Binding StatusId}" Width="130" />
+                            <DataGridComboBoxColumn Header="Сотрудник" SelectedValueBinding="{Binding EmployeeId}" Width="160" />
+                            <DataGridComboBoxColumn Header="Оборудование" SelectedValueBinding="{Binding EquipmentId}" Width="160" />
+                            <DataGridTextColumn Header="Годно" Binding="{Binding QuantityGood}" Width="70" />
+                            <DataGridTextColumn Header="Брак" Binding="{Binding QuantityDefect}" Width="70" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <TextBlock Grid.Row="4" Text="Дефекты по заказу" FontWeight="SemiBold" Margin="0,8,0,4" />
+                    <DataGrid CanUserAddRows="False" AutoGenerateColumns="False" x:Name="ProductionDefectsGrid" Grid.Row="5" Tag="{x:Type local:QualityDefect}"
+                              GotFocus="Grid_GotFocus" PreviewMouseLeftButtonDown="DetailGrid_PreviewMouseLeftButtonDown">
+                        <DataGrid.Columns>
+                            <DataGridComboBoxColumn Header="Тип дефекта" SelectedValueBinding="{Binding DefectTypeId}" Width="150" />
+                            <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="240" />
+                            <DataGridTextColumn Header="Количество" Binding="{Binding Quantity}" Width="90" />
+                            <DataGridComboBoxColumn Header="Статус" SelectedValueBinding="{Binding StatusId}" Width="120" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Качество">
+                <Grid Margin="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <DataGrid CanUserAddRows="False" AutoGenerateColumns="False" x:Name="QualityDefectsGrid" Grid.Row="1" Tag="{x:Type local:QualityDefect}"
+                              GotFocus="Grid_GotFocus">
+                        <DataGrid.Columns>
+                            <DataGridComboBoxColumn Header="Заказ" SelectedValueBinding="{Binding ProductionOrderId}" Width="120" />
+                            <DataGridComboBoxColumn Header="Этап" SelectedValueBinding="{Binding ProductionStageId}" Width="100" />
+                            <DataGridComboBoxColumn Header="Тип дефекта" SelectedValueBinding="{Binding DefectTypeId}" Width="160" />
+                            <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="300" />
+                            <DataGridTextColumn Header="Количество" Binding="{Binding Quantity}" Width="90" />
+                            <DataGridComboBoxColumn Header="Статус" SelectedValueBinding="{Binding StatusId}" Width="140" />
+                            <DataGridTextColumn Header="Обнаружен" Binding="{Binding DetectedAt, Converter={StaticResource DateConverter}, ConverterParameter=time}" Width="130" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Пользователи" x:Name="UsersTab">
+                <Grid Margin="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <DataGrid CanUserAddRows="False" AutoGenerateColumns="False" x:Name="UsersGrid" Tag="{x:Type local:User}" GotFocus="Grid_GotFocus">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Логин" Binding="{Binding Login}" Width="160" />
+                            <DataGridComboBoxColumn Header="Сотрудник" SelectedValueBinding="{Binding EmployeeId}" Width="240" />
+                            <DataGridCheckBoxColumn Header="Активен" Binding="{Binding IsActive}" Width="80" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <GridSplitter Grid.Row="1" Height="6" HorizontalAlignment="Stretch" Background="#E5E7EB" />
+                    <DataGrid CanUserAddRows="False" AutoGenerateColumns="False" x:Name="RolesGrid" Grid.Row="2" Tag="{x:Type local:Role}" GotFocus="Grid_GotFocus">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Код" Binding="{Binding Code}" Width="150" />
+                            <DataGridTextColumn Header="Роль" Binding="{Binding Name}" Width="220" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <Border Grid.Row="3" Background="#F2F4F7" BorderBrush="#DDE1E7" BorderThickness="0,1,0,0" Padding="12,6">
+            <DockPanel>
+                <TextBlock x:Name="CountText" Foreground="#667085" />
+                <TextBlock Text="PostgreSQL · prodlog_minimal · EF Core" Foreground="#98A2B3" HorizontalAlignment="Right" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
